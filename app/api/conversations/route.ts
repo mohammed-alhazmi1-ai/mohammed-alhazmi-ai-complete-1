@@ -40,11 +40,11 @@ export async function POST(req: NextRequest) {
     const messages = cleanMessages(body.messages)
     if (!messages.length) return NextResponse.json({ ok: false, error: 'لا توجد رسائل للحفظ' }, { status: 400 })
     const title = String(body.title || messages.find((m) => m.role === 'user')?.content || 'محادثة جديدة').slice(0, 120)
-    const requestedId = body.conversationId ? String(body.conversationId) : ''
+    const requestedId = body.conversationId ? String(body.conversationId).slice(0, 80) : ''
     const existing = requestedId ? await prisma.conversation.findFirst({ where: { id: requestedId, userId: user.id } }) : null
     const conversation = existing
       ? await prisma.conversation.update({ where: { id: existing.id }, data: { title, service, messages: { deleteMany: {}, create: messages.map(({ id: _id, ...m }) => m) } }, include: { messages: true } })
-      : await prisma.conversation.create({ data: { userId: user.id, service, title, messages: { create: messages.map(({ id: _id, ...m }) => m) } }, include: { messages: true } })
+      : await prisma.conversation.create({ data: { ...(requestedId ? { id: requestedId } : {}), userId: user.id, service, title, messages: { create: messages.map(({ id: _id, ...m }) => m) } }, include: { messages: true } })
     return NextResponse.json({ ok: true, conversationId: conversation.id, conversation })
   } catch (e: any) {
     return NextResponse.json({ ok: false, error: e?.message || 'تعذر حفظ المحادثة' }, { status: 500 })

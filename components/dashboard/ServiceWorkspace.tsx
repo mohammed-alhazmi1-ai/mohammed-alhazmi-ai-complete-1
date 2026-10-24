@@ -154,6 +154,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
 
   useEffect(() => {
     let cancelled = false
+    const local = loadLocalThreads(service, userEmail)
+    if (local.length) setThreads(local)
     ;(async () => {
       try {
         const res = await fetch(`/api/conversations?service=${encodeURIComponent(service)}`, { credentials: 'include', cache: 'no-store' })
@@ -284,37 +286,39 @@ export default function ServiceWorkspace({ service }: { service: string }) {
 
 
   
-  function persistMessages(next: Msg[], tid?: string | null) {
+  async function persistMessages(next: Msg[], tid?: string | null) {
     const id = tid || threadId || uid()
-    const title =
-      next.find((m) => m.role === 'user')?.content?.slice(0, 48) ||
-      'محادثة جديدة'
+    const title = next.find((m) => m.role === 'user')?.content?.slice(0, 48) || 'محادثة جديدة'
     setThreadId(id)
-    setThreads((prev) => {
+    const updateLocal = (prev: Thread[]) => {
       const others = prev.filter((x) => x.id !== id)
-      const row: Thread = {
-        id,
-        title,
-        service,
-        messages: next,
-        updatedAt: Date.now(),
-      }
+      const row: Thread = { id, title, service, messages: next, updatedAt: Date.now() }
       const list = [row, ...others].slice(0, 40)
       saveLocalThreads(service, userEmail, list)
-      void fetch('/api/conversations', {
+      return list
+    }
+    setThreads(updateLocal)
+    try {
+      const res = await fetch('/api/conversations', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ conversationId: id, service, title, messages: next }),
-      }).then(async (res) => {
-        const data = await res.json().catch(() => ({}))
-        if (res.ok && data.conversationId && data.conversationId !== id) {
-          setThreadId(data.conversationId)
-          setThreads((current) => current.map((item) => item.id === id ? { ...item, id: data.conversationId } : item))
-        }
-      }).catch(() => undefined)
-      return list
-    })
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.ok || !data.conversationId) throw new Error(data.error || 'تعذر أرشفة المحادثة على الخادم')
+      const serverId = String(data.conversationId)
+      if (serverId !== id) {
+        setThreadId(serverId)
+        setThreads((current) => {
+          const migrated = current.map((item) => item.id === id ? { ...item, id: serverId } : item)
+          saveLocalThreads(service, userEmail, migrated)
+          return migrated
+        })
+      }
+    } catch (e: any) {
+      setError(e?.message || 'تعذر أرشفة المحادثة')
+    }
   }
 
   async function send(text?: string) {
@@ -323,11 +327,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
     setError('')
     setInput('')
     const userMsg: Msg = { id: uid(), role: 'user', content: prompt }
-    setMessages((m) => {
-          const next: Msg[] = [...m, userMsg]
-      persistMessages(next)
-      return next
-    })
+    const nextAfterUser = [...messages, userMsg]
+    setMessages(nextAfterUser)
     setLoading(true)
     try {
       // سياق المحادثة السابق (آخر ردود) لتحسين الاستمرار
@@ -370,9 +371,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
           (typeof data.text === 'string' && data.text) ||
           'فشل التوليد'
         setError(String(err))
-        setMessages((m) => {
-          const next: Msg[] = [
-            ...m,
+        const next: Msg[] = [
+            ...nextAfterUser,
             {
               id: uid(),
               role: 'assistant' as const,
@@ -381,9 +381,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
               model: data.model,
             },
           ]
-          persistMessages(next)
-          return next
-        })
+        setMessages(next)
+        void persistMessages(next)
         return
       }
       const out =
@@ -391,9 +390,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
         data.result ||
         (data.imageUrl ? 'تم توليد صورة.' : '') ||
         'تم'
-      setMessages((m) => {
-          const next: Msg[] = [
-          ...m,
+      const next: Msg[] = [
+          ...nextAfterUser,
           {
             id: uid(),
             role: 'assistant' as const,
@@ -404,12 +402,15 @@ export default function ServiceWorkspace({ service }: { service: string }) {
             cost: data.cost ?? meta.cost,
           },
         ]
-        persistMessages(next)
-        return next
-      })
+      setMessages(next)
+      void persistMessages(next)
       if (data.pending && data.jobId) void watchPendingJob(String(data.jobId))
     } catch (e: any) {
-      setError(e?.message || 'خطأ شبكة')
+      const err = e?.message || 'خطأ شبكة'
+      setError(err)
+      const next: Msg[] = [...nextAfterUser, { id: uid(), role: 'assistant', content: err }]
+      setMessages(next)
+      void persistMessages(next)
     } finally {
       setLoading(false)
     }
