@@ -218,7 +218,7 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   return NextResponse.json({
     ok: true,
-    providers: ['openai', 'gemini', 'huggingface', 'replicate', 'pollinations'],
+    providers: ['openai', 'gemini', 'huggingface', 'replicate', 'pollinations', 'manus'],
     types: Object.keys(COST),
     costs: COST,
   })

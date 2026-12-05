@@ -35,7 +35,7 @@ const SEED: SeedProvider[] = [
     name: 'Pollinations',
     category: 'image,video,music,text',
     priority: 1,
-    defaultModel: 'flux',
+    defaultModel: 'black-forest-labs/flux.1-schnell',
     costPerUse: 10,
     envKey: 'POLLINATIONS_API_KEY',
   },
@@ -193,7 +193,8 @@ async function testProvider(slug: string, key: string): Promise<ProviderTestResu
     
     if (slug === 'pollinations') {
       const q = encodeURIComponent('test logo')
-      const url = `https://gen.pollinations.ai/image/${q}?model=flux&width=512&height=512&key=${encodeURIComponent(key)}`
+      const model = process.env.POLLINATIONS_IMAGE_MODEL || 'black-forest-labs/flux.1-schnell'
+      const url = `https://gen.pollinations.ai/image/${q}?model=${encodeURIComponent(model)}&width=512&height=512&nologo=true&key=${encodeURIComponent(key)}`
       const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` } })
       if (res.ok) return { success: true, message: 'Pollinations متصل' }
       return { success: false, message: `Pollinations HTTP ${res.status}` }

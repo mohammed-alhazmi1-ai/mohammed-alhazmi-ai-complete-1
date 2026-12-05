@@ -479,7 +479,7 @@ function pollinationsKey() {
 /** صور عبر Pollinations — مجاني/تجريبي */
 async function pollinationsImage(prompt: string): Promise<GenResult> {
   const key = pollinationsKey()
-  const model = 'flux'
+  const model = env('POLLINATIONS_IMAGE_MODEL') || 'black-forest-labs/flux.1-schnell'
   if (!key) {
     return { ok: false, provider: 'pollinations', model, error: 'POLLINATIONS_API_KEY مفقود' }
   }
