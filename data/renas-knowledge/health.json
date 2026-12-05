@@ -1,0 +1,35 @@
+{
+  "id": "health",
+  "title": "الصحة والتثقيف الطبي",
+  "keywords": [
+    "صحة",
+    "مرض",
+    "أعراض",
+    "دواء",
+    "طبيب",
+    "حمى",
+    "طوارئ",
+    "تشخيص",
+    "تغذية"
+  ],
+  "answer": "هذه معلومات تثقيفية وليست تشخيصاً أو وصفة علاج. صعوبة التنفس، ألم الصدر المستمر، النزف الذي لا يتوقف، الإغماء، الارتباك، التشنج، الألم الشديد المفاجئ، أو ابتلاع مادة سامة تستدعي الاتصال بالطوارئ المحلية فوراً. لا تبدأ دواءً أو توقفه أو تغير الجرعة اعتماداً على إجابة عامة؛ راجع الطبيب أو الصيدلي واذكر الحساسية والحمل والأمراض المزمنة. افحص الجهة الناشرة وتاريخ التحديث والمراجع، وفضّل الجهات الصحية الرسمية، ولا تؤخر الرعاية العاجلة بسبب البحث أو المحادثة.",
+  "links": [
+    {
+      "label": "MedlinePlus Emergency Signs",
+      "href": "https://medlineplus.gov/ency/article/001927.htm"
+    },
+    {
+      "label": "MedlinePlus Evaluating Information",
+      "href": "https://medlineplus.gov/evaluatinghealthinformation.html"
+    },
+    {
+      "label": "WHO Medication Safety",
+      "href": "https://www.who.int/initiatives/medication-without-harm"
+    },
+    {
+      "label": "CDC Vaccines",
+      "href": "https://www.cdc.gov/vaccines/index.html"
+    }
+  ],
+  "priority": 7
+}

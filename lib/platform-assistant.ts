@@ -28,6 +28,7 @@ export type AssistantConfig = {
 }
 
 const FILE = path.join(process.cwd(), 'data', 'platform-assistant.json')
+const KNOWLEDGE_DIR = path.join(process.cwd(), 'data', 'renas-knowledge')
 const SETTING_KEY = 'platform_assistant'
 
 /** مرادفات عربية لتحسين دقة البحث */
@@ -107,6 +108,14 @@ const LOCAL_ITEMS: KnowledgeItem[] = [
   { id: 'sports-local', title: 'الرياضة', keywords: ['رياضة', 'كرة', 'دوري', 'لاعب', 'مباراة', 'تمرين'], answer: 'أستطيع شرح قواعد الرياضات وتقديم معلومات تدريبية عامة. نتائج المباريات والانتقالات والأخبار الرياضية تتغير، لذلك أبحث عنها في الويب عند السؤال عنها.', enabled: true, priority: 5 },
   { id: 'health-local', title: 'الصحة', keywords: ['صحة', 'مرض', 'اعراض', 'دواء', 'غذاء', 'طبي', 'طبيب'], answer: 'أقدم معلومات صحية عامة وتثقيفية، لكنني لا أشخّص ولا أستبدل الطبيب. في الأعراض الشديدة أو الطارئة تواصل فوراً مع الطوارئ أو طبيب مؤهل، وسأذكر المصادر عند البحث.', enabled: true, priority: 5 },
   { id: 'daily-local', title: 'الدردشة اليومية', keywords: ['كيف حالك', 'صباح', 'مساء', 'شكرا', 'نصيحة', 'فضفضة', 'دردشة'], answer: 'أنا ريناس، مساعدة ودودة للحوار والتفكير وتنظيم الأفكار. تحدث معي بحرية، وسأحافظ على سياق المحادثة وأجيب بأدب ووضوح.', enabled: true, priority: 5 },
+  { id: 'math-basics', title: 'الرياضيات التطبيقية', keywords: ['معادلة', 'نسبة', 'احسب', 'تفاضل', 'تكامل', 'احتمال', 'جبر', 'هندسة'], answer: 'أحل المسائل الرياضية خطوة بخطوة: أحدد المعطيات، أختار القاعدة المناسبة، أعوّض القيم، ثم أراجع النتيجة. أستطيع شرح الجبر والهندسة والاحتمالات والتفاضل والتكامل بلغة مبسطة.', enabled: true, priority: 6 },
+  { id: 'programming-basics', title: 'أساسيات البرمجة', keywords: ['متغير', 'دالة', 'حلقة', 'شرط', 'جافاسكربت', 'بايثون', 'برمجة', 'خوارزمية'], answer: 'في البرمجة يُخزّن المتغير قيمة، وتنفّذ الدالة مهمة قابلة لإعادة الاستخدام، وتكرر الحلقة خطوات، وينفذ الشرط مساراً حسب تحقق منطق معين. أستطيع تحويل الفكرة إلى مثال Python أو JavaScript وشرحها سطراً سطراً.', enabled: true, priority: 6 },
+  { id: 'ai-basics', title: 'الذكاء الاصطناعي', keywords: ['تعلم آلي', 'نموذج لغوي', 'شبكة عصبية', 'ذكاء اصطناعي', 'تدريب', 'بيانات', 'روبوت'], answer: 'الذكاء الاصطناعي مجال لبناء أنظمة تتعلم الأنماط أو تنفذ مهاماً معرفية. النموذج اللغوي يتعلم من نصوص كثيرة، والاسترجاع المعزز بالمعرفة يضيف مصادر خارجية، أما النموذج المحلي فيعمل على جهاز أو خادم يملكه المستخدم دون إرسال البيانات إلى مزود خارجي.', enabled: true, priority: 6 },
+  { id: 'writing-local', title: 'الكتابة والتحرير', keywords: ['اكتب', 'صغ', 'حرر', 'مقال', 'رسالة', 'سيرة', 'مقدمة', 'قصة'], answer: 'أساعد في التخطيط والكتابة والتحرير: أحدد الهدف والجمهور، أبني مخططاً، أكتب مسودة واضحة، ثم أراجع الأسلوب والنحو والاتساق. يمكنني تغيير النبرة إلى رسمية أو تسويقية أو ودية.', enabled: true, priority: 6 },
+  { id: 'sports-local', title: 'التدريب الرياضي', keywords: ['لياقة', 'تمرين', 'عضلات', 'جري', 'كرة قدم', 'تغذية رياضية', 'مباراة'], answer: 'أقدم إرشادات رياضية عامة مثل الإحماء والتدرج والراحة والترطيب وتسجيل التقدم. لا أستبدل المدرب أو الطبيب، ونتائج المباريات والانتقالات الرياضية معلومات متغيرة أبحث عنها في الويب.', enabled: true, priority: 6 },
+  { id: 'health-safety', title: 'السلامة الصحية', keywords: ['ضغط', 'سكر', 'حمى', 'صداع', 'اسعاف', 'طوارئ', 'جرعة', 'تشخيص'], answer: 'المعلومات الصحية هنا تثقيفية وليست تشخيصاً أو وصفة علاج. لا تغيّر دواءً أو جرعة دون طبيب. عند ألم شديد أو ضيق تنفس أو فقدان وعي أو أعراض طارئة، اطلب خدمات الطوارئ فوراً.', enabled: true, priority: 7 },
+  { id: 'productivity-local', title: 'الإنتاجية وتنظيم الوقت', keywords: ['وقت', 'مهام', 'تخطيط', 'انتاجية', 'هدف', 'دراسة', 'جدول'], answer: 'للتنظيم: اكتب النتيجة المطلوبة، قسّمها إلى خطوات صغيرة، رتبها حسب الأهمية، حدّد فترة تركيز قصيرة، ثم راجع ما أُنجز. أستطيع إعداد خطة يومية أو أسبوعية تناسب ظروفك.', enabled: true, priority: 5 },
+  { id: 'privacy-local', title: 'الأمان والخصوصية', keywords: ['خصوصية', 'أمان', 'كلمة مرور', 'اختراق', 'تصيد', 'حماية', 'حساب'], answer: 'استخدم كلمة مرور طويلة وفريدة ومدير كلمات مرور، فعّل المصادقة متعددة العوامل، لا تشارك رموز التحقق، وتحقق من عنوان الموقع قبل تسجيل الدخول. لا أطلب منك إرسال أسرارك أو مفاتيح API في المحادثة.', enabled: true, priority: 6 },
 ]
 
 const DEFAULT_CONFIG: AssistantConfig = {
@@ -119,6 +128,34 @@ const DEFAULT_CONFIG: AssistantConfig = {
   enabled: true,
   useSmallModel: true,
   items: [...DEFAULT_ITEMS, ...LOCAL_ITEMS],
+}
+
+type KnowledgeFile = Omit<KnowledgeItem, 'enabled'> & { enabled?: boolean }
+
+async function loadBundledKnowledge(): Promise<KnowledgeItem[]> {
+  try {
+    const names = (await fs.readdir(KNOWLEDGE_DIR)).filter((name) => name.endsWith('.json')).sort()
+    const files = await Promise.all(
+      names.map(async (name) => {
+        try {
+          const raw = await fs.readFile(path.join(KNOWLEDGE_DIR, name), 'utf8')
+          const item = JSON.parse(raw) as KnowledgeFile
+          if (!item.id || !item.title || !item.answer || !Array.isArray(item.keywords)) return null
+          return { ...item, enabled: item.enabled !== false, priority: Number(item.priority || 5) } as KnowledgeItem
+        } catch {
+          return null
+        }
+      }),
+    )
+    return files.filter((item): item is KnowledgeItem => Boolean(item))
+  } catch {
+    return []
+  }
+}
+
+function mergeKnowledgeItems(extra: KnowledgeItem[], dataItems: unknown): KnowledgeItem[] {
+  const all = [...DEFAULT_ITEMS, ...LOCAL_ITEMS, ...extra, ...(Array.isArray(dataItems) ? dataItems : [])]
+  return all.filter((item, index) => item && item.id && all.findIndex((candidate) => candidate?.id === item.id) === index)
 }
 
 async function searchWebFallback(query: string): Promise<{ text: string; links: { label: string; href: string }[] } | null> {
@@ -144,6 +181,55 @@ async function searchWebFallback(query: string): Promise<{ text: string; links: 
     }
   } catch {
     return null
+  }
+}
+
+/**
+ * محرك عصبي محلي اختياري عبر Ollama. لا يعتمد على أي مفتاح API.
+ * يُفعّل فقط عند ضبط OLLAMA_BASE_URL أو LOCAL_LLM_BASE_URL.
+ */
+async function polishWithLocalModel(
+  userMsg: string,
+  baseAnswer: string,
+  personality: string,
+  history: { role: string; content: string }[] = [],
+): Promise<string | null> {
+  const baseUrl = (process.env.LOCAL_LLM_BASE_URL || process.env.OLLAMA_BASE_URL || '').trim().replace(/\/$/, '')
+  const model = (process.env.LOCAL_LLM_MODEL || process.env.OLLAMA_MODEL || 'llama3.2:3b').trim()
+  if (!baseUrl || !model) return null
+  const context = history.slice(-8).map((item) => `${item.role}: ${item.content}`).join('\n')
+  const system = `${personality || 'أنت ريناس، مساعدة عربية لبقة ومثقفة.'}
+أجب بالعربية الواضحة، وحافظ على سياق الحوار. استخدم المادة المرجعية فقط، ولا تخترع حقائق.
+إذا كانت المادة غير كافية فاذكر ذلك بوضوح.
+السياق السابق:
+${context || '(لا يوجد)'}
+المادة المرجعية:
+${baseAnswer}`
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 1800)
+  try {
+    const res = await fetch(`${baseUrl}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        stream: false,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: userMsg },
+        ],
+        options: { temperature: 0.35, num_predict: 500 },
+      }),
+      signal: controller.signal,
+    })
+    if (!res.ok) return null
+    const data = await res.json().catch(() => ({}))
+    const text = data?.message?.content || data?.response || data?.choices?.[0]?.message?.content || ''
+    return String(text).trim() || null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timeout)
   }
 }
 
@@ -175,14 +261,14 @@ function expandTokens(msg: string): Set<string> {
 }
 
 export async function getAssistantConfig(): Promise<AssistantConfig> {
+  const bundledKnowledge = await loadBundledKnowledge()
   try {
     const row = await prisma.setting.findUnique({ where: { key: SETTING_KEY } })
     const data = row?.value ? JSON.parse(row.value) : {}
     return {
       ...DEFAULT_CONFIG,
       ...data,
-      items: [...DEFAULT_ITEMS, ...LOCAL_ITEMS, ...(Array.isArray(data.items) ? data.items : [])]
-        .filter((item, index, all) => all.findIndex((x) => x.id === item.id) === index),
+      items: mergeKnowledgeItems(bundledKnowledge, data.items),
     }
   } catch {
     try {
@@ -191,11 +277,10 @@ export async function getAssistantConfig(): Promise<AssistantConfig> {
       return {
         ...DEFAULT_CONFIG,
         ...data,
-        items: [...DEFAULT_ITEMS, ...LOCAL_ITEMS, ...(Array.isArray(data.items) ? data.items : [])]
-          .filter((item, index, all) => all.findIndex((x) => x.id === item.id) === index),
+        items: mergeKnowledgeItems(bundledKnowledge, data.items),
       }
     } catch {
-      return { ...DEFAULT_CONFIG, items: [...DEFAULT_CONFIG.items] }
+      return { ...DEFAULT_CONFIG, items: mergeKnowledgeItems(bundledKnowledge, []) }
     }
   }
 }
@@ -366,8 +451,9 @@ export async function replyOpen(
   if (asksForSpecificFact && !/رصيد|خطة|اشتراك|صور|فيديو|موسيقى|دعم|حساب/.test(normalize(msg))) {
     const web = await searchWebFallback(msg)
     if (web) {
-      const polished = await polishWithSmallModel(msg, web.text, cfg.personality, history)
-      return { text: polished || web.text, matchedIds: [], links: web.links, engine: polished ? 'web-search+model' : 'local+web-search' }
+      const localPolished = await polishWithLocalModel(msg, web.text, cfg.personality, history)
+      const polished = localPolished || await polishWithSmallModel(msg, web.text, cfg.personality, history)
+      return { text: polished || web.text, matchedIds: [], links: web.links, engine: localPolished ? 'web-search+local-neural' : polished ? 'web-search+model' : 'local+web-search' }
     }
   }
 
@@ -379,9 +465,12 @@ export async function replyOpen(
   if (!ranked.length) {
     const web = await searchWebFallback(msg)
     if (web) {
-      const polished = await polishWithSmallModel(msg, web.text, cfg.personality, history)
-      return { text: polished || web.text, matchedIds: [], links: web.links, engine: polished ? 'web-search+model' : 'local+web-search' }
+      const localPolished = await polishWithLocalModel(msg, web.text, cfg.personality, history)
+      const polished = localPolished || await polishWithSmallModel(msg, web.text, cfg.personality, history)
+      return { text: polished || web.text, matchedIds: [], links: web.links, engine: localPolished ? 'web-search+local-neural' : polished ? 'web-search+model' : 'local+web-search' }
     }
+    const localFallback = await polishWithLocalModel(msg, cfg.fallback, cfg.personality, history)
+    if (localFallback) return { text: localFallback, matchedIds: [], links: [], engine: 'local-neural-fallback' }
     const modelAnswer = await polishWithSmallModel(msg, cfg.fallback, cfg.personality, history)
     if (modelAnswer) return { text: modelAnswer, matchedIds: [], links: [], engine: 'model-fallback' }
     return {
@@ -414,8 +503,14 @@ export async function replyOpen(
   let text = answers.join('\n\n')
   let engine = 'knowledge'
 
-  // نموذج صغير/متوسط خفيف: إعادة صياغة فقط (ليس نموذجاً ضخماً)
-  if (cfg.useSmallModel) {
+  const localPolished = await polishWithLocalModel(msg, text, cfg.personality, history)
+  if (localPolished) {
+    text = localPolished
+    engine = 'knowledge+local-neural'
+  }
+
+  // نموذج خارجي اختياري لإعادة الصياغة عند عدم توفر المحرك المحلي.
+  if (!localPolished && cfg.useSmallModel) {
     const polished = await polishWithSmallModel(msg, text, cfg.personality, history)
     if (polished) {
       text = polished

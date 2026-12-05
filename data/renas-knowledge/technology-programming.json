@@ -1,0 +1,36 @@
+{
+  "id": "technology-programming",
+  "title": "التكنولوجيا والبرمجة",
+  "keywords": [
+    "تقنية",
+    "تكنولوجيا",
+    "برمجة",
+    "كود",
+    "بايثون",
+    "جافاسكربت",
+    "خوارزمية",
+    "ويب",
+    "أمن",
+    "تصيد"
+  ],
+  "answer": "ابدأ بتحديد المدخلات والمخرجات والقيود وحالات الحافة، ثم اكتب شبه كود واختبارات قبل التنفيذ. قيّم الخوارزمية من حيث الصحة والزمن والذاكرة، وقسّم البرنامج إلى دوال ووحدات ذات مسؤوليات واضحة. في الويب استخدم HTML للبنية وCSS للتنسيق وJavaScript للسلوك، واجعل الوصولية والتصميم المتجاوب جزءاً من البداية. لا تثق بالمدخلات: تحقق منها على الخادم، استخدم استعلامات آمنة، أقل صلاحية، ولا تكشف الأسرار في الكود أو السجلات. فعّل MFA واستخدم كلمات مرور فريدة ومدير كلمات مرور، وراجع التوثيق الرسمي والإصدارات الحالية.",
+  "links": [
+    {
+      "label": "Python Tutorial",
+      "href": "https://docs.python.org/3/tutorial/index.html"
+    },
+    {
+      "label": "MDN JavaScript Guide",
+      "href": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+    },
+    {
+      "label": "OWASP Top 10",
+      "href": "https://owasp.org/Top10/2025/"
+    },
+    {
+      "label": "NIST MFA",
+      "href": "https://www.nist.gov/itl/smallbusinesscyber/guidance-topic/multi-factor-authentication"
+    }
+  ],
+  "priority": 6
+}
