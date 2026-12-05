@@ -89,7 +89,10 @@ const TEMPLATES: Record<string, { id: string; title: string; prompt: string; ico
 }
 
 function uid() {
-  return Math.random().toString(36).slice(2, 10)
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
 export default function ServiceWorkspace({ service }: { service: string }) {
@@ -215,17 +218,20 @@ export default function ServiceWorkspace({ service }: { service: string }) {
         const job = (data.jobs || []).find((item: any) => item.id === jobId)
         if (!job || ['pending', 'processing'].includes(String(job.status).toLowerCase())) continue
         const failed = String(job.status).toLowerCase() === 'failed'
+        const resultMessage: Msg = {
+          id: `job-result-${jobId}`,
+          role: 'assistant',
+          content: failed ? (job.errorMsg || 'فشلت مهمة إنتاج الوسائط. تحقق من إعدادات Manus ثم أعد المحاولة.') : (job.result || 'اكتملت المهمة بنجاح.'),
+          imageUrl: failed ? undefined : (job.resultUrl || undefined),
+          provider: job.provider,
+          model: job.model,
+          cost: job.creditsUsed,
+        }
         setMessages((current) => {
           if (current.some((m) => m.id === `job-result-${jobId}`)) return current
-          return [...current, {
-            id: `job-result-${jobId}`,
-            role: 'assistant' as const,
-            content: failed ? (job.errorMsg || 'فشلت مهمة إنتاج الوسائط. تحقق من إعدادات Manus ثم أعد المحاولة.') : (job.result || 'اكتملت المهمة بنجاح.'),
-            imageUrl: failed ? undefined : (job.resultUrl || undefined),
-            provider: job.provider,
-            model: job.model,
-            cost: job.creditsUsed,
-          }]
+          const next = [...current, resultMessage]
+          void persistMessages(next)
+          return next
         })
         return
       }
@@ -298,27 +304,33 @@ export default function ServiceWorkspace({ service }: { service: string }) {
       return list
     }
     setThreads(updateLocal)
-    try {
-      const res = await fetch('/api/conversations', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversationId: id, service, title, messages: next }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data.ok || !data.conversationId) throw new Error(data.error || 'تعذر أرشفة المحادثة على الخادم')
-      const serverId = String(data.conversationId)
-      if (serverId !== id) {
-        setThreadId(serverId)
-        setThreads((current) => {
-          const migrated = current.map((item) => item.id === id ? { ...item, id: serverId } : item)
-          saveLocalThreads(service, userEmail, migrated)
-          return migrated
+    let lastError: any
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const res = await fetch('/api/conversations', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversationId: id, service, title, messages: next }),
         })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data.ok || !data.conversationId) throw new Error(data.error || 'تعذر أرشفة المحادثة على الخادم')
+        const serverId = String(data.conversationId)
+        if (serverId !== id) {
+          setThreadId(serverId)
+          setThreads((current) => {
+            const migrated = current.map((item) => item.id === id ? { ...item, id: serverId } : item)
+            saveLocalThreads(service, userEmail, migrated)
+            return migrated
+          })
+        }
+        return
+      } catch (e: any) {
+        lastError = e
+        if (attempt === 0) await new Promise((resolve) => window.setTimeout(resolve, 500))
       }
-    } catch (e: any) {
-      setError(e?.message || 'تعذر أرشفة المحادثة')
     }
+    setError(lastError?.message || 'تعذر أرشفة المحادثة')
   }
 
   async function send(text?: string) {
