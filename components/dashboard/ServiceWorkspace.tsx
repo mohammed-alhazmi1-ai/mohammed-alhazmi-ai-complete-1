@@ -622,7 +622,18 @@ export default function ServiceWorkspace({ service }: { service: string }) {
                   {m.cost != null ? ` · ${m.cost} REMO` : ''}
                 </p>
               )}
-              {m.imageUrl && (
+              {m.imageUrl && meta.type === 'video' && (
+                <video
+                  src={m.imageUrl}
+                  controls
+                  playsInline
+                  className="rounded-xl max-w-full mb-2 border border-slate-700"
+                />
+              )}
+              {m.imageUrl && meta.type === 'music' && (
+                <audio src={m.imageUrl} controls className="w-full min-w-[240px] mb-2" />
+              )}
+              {m.imageUrl && meta.type !== 'video' && meta.type !== 'music' && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={m.imageUrl}

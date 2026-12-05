@@ -26,9 +26,11 @@ export async function POST(req: NextRequest) {
     const taskId = findString(payload, ['task_id', 'taskid'])
     if (!taskId) return NextResponse.json({ ok: true, ignored: true, reason: 'task_id مفقود' })
 
-    const status = (findString(payload, ['status', 'agent_status']) || '').toLowerCase()
+    const status = (findString(payload, ['status', 'agent_status', 'stop_reason']) || '').toLowerCase()
     const error = findString(payload, ['error_message', 'error'])
     const url = extractManusResultUrl(payload)
+    const eventType = (findString(payload, ['event_type']) || '').toLowerCase()
+    const taskMessage = findString(payload, ['message', 'content'])
     const job = await prisma.aiJob.findFirst({
       where: { provider: 'manus', result: { contains: taskId }, status: 'processing' },
       orderBy: { createdAt: 'desc' },
@@ -36,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (!job) return NextResponse.json({ ok: true, ignored: true, reason: 'job غير موجود' })
 
     const failed = ['error', 'failed', 'failure', 'cancelled', 'canceled'].some((x) => status.includes(x))
-    const complete = Boolean(url) || ['completed', 'succeeded', 'success'].some((x) => status.includes(x))
+    const complete = Boolean(url) || ['completed', 'succeeded', 'success', 'finish'].some((x) => status.includes(x)) || eventType === 'task_stopped'
     if (failed) {
       await prisma.aiJob.update({
         where: { id: job.id },
@@ -52,7 +54,7 @@ export async function POST(req: NextRequest) {
       where: { id: job.id },
       data: {
         status: 'completed',
-        result: url || 'اكتملت مهمة Manus، راجع رابط المهمة للحصول على النتيجة.',
+        result: url || taskMessage || 'اكتملت مهمة Manus، راجع رابط المهمة للحصول على النتيجة.',
         resultUrl: url || null,
         creditsUsed: cost,
         finishedAt: new Date(),

@@ -86,3 +86,37 @@ ${callback}
 export function extractManusResultUrl(payload: unknown) {
   return extractUrl(payload)
 }
+
+export async function pollManusTask(taskId: string) {
+  const apiKey = key()
+  if (!apiKey || !taskId) return { ok: false, status: 'error', error: 'Manus task غير متاح' }
+  try {
+    const url = `${BASE}/task.listMessages?task_id=${encodeURIComponent(taskId)}&order=desc&limit=50`
+    const res = await fetch(url, { headers: { 'x-manus-api-key': apiKey } })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || data?.ok === false) {
+      return { ok: false, status: 'error', error: data?.error?.message || data?.error || `Manus HTTP ${res.status}` }
+    }
+
+    const messages = Array.isArray(data?.messages) ? data.messages : []
+    const statusUpdate = messages.find((m: any) => m?.status_update?.agent_status)?.status_update
+    const assistant = messages.find((m: any) => m?.assistant_message)?.assistant_message
+    const errorMessage = messages.find((m: any) => m?.error_message)?.error_message
+    const status = String(statusUpdate?.agent_status || '').toLowerCase() || 'running'
+    const resultUrl = extractUrl(assistant?.attachments || data)
+    const text = typeof assistant?.content === 'string' ? assistant.content : undefined
+    const failed = status === 'error' || Boolean(errorMessage)
+    const complete = Boolean(resultUrl) || status === 'stopped'
+
+    return {
+      ok: true,
+      status: failed ? 'failed' : complete ? 'completed' : status,
+      resultUrl,
+      text,
+      error: errorMessage?.content || (failed ? text : undefined),
+      raw: data,
+    }
+  } catch (e: any) {
+    return { ok: false, status: 'error', error: e?.message || 'تعذر استطلاع Manus' }
+  }
+}

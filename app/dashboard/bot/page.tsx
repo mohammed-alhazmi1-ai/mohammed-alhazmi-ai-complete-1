@@ -13,12 +13,12 @@ export default function BotPage() {
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: 'assistant',
-      content: 'مرحباً، أنا ريناس. اسأليني عن أي موضوع أو ارفعي مرفقاً، وسأجيب محلياً أو أبحث في الويب عند الحاجة.',
+      content: 'مرحباً، أنا ريري. اسأليني عن أي موضوع أو ارفعي مرفقاً، وسأجيب محلياً أو أبحث في الويب عند الحاجة.',
     },
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  const [name] = useState('ريناس')
+  const [name] = useState('ريري')
   const [attachName, setAttachName] = useState('')
   const [attachUrl, setAttachUrl] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
@@ -80,8 +80,8 @@ export default function BotPage() {
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/renas-logo.png"
-            alt="لوجو ريناس"
+            src="/riri-logo.png"
+            alt="لوجو ريري"
             className="h-12 w-12 rounded-full object-cover ring-2 ring-violet-200 shadow-sm"
           />
           <div>
