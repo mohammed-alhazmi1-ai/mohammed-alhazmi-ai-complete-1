@@ -116,6 +116,14 @@ export default function ServiceWorkspace({ service }: { service: string }) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const pendingJobsRef = useRef(new Set<string>())
+  const objectUrlsRef = useRef(new Set<string>())
+
+  useEffect(() => {
+    return () => {
+      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url))
+      objectUrlsRef.current.clear()
+    }
+  }, [])
 
   useEffect(() => {
     ;(async () => {
@@ -360,6 +368,44 @@ export default function ServiceWorkspace({ service }: { service: string }) {
         requestEmail = sessionData.user?.email || requestEmail
         if (requestEmail) setUserEmail(requestEmail)
       } catch { /* */ }
+
+      if (service === 'music') {
+        const musicRes = await fetch('/api/music/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ prompt: fullPrompt }),
+        })
+
+        if (!musicRes.ok) {
+          const musicError = await musicRes.json().catch(() => ({}))
+          const err = String(musicError.error || musicError.message || 'فشل توليد الموسيقى')
+          setError(err)
+          const next: Msg[] = [...nextAfterUser, { id: uid(), role: 'assistant', content: err }]
+          setMessages(next)
+          void persistMessages(next)
+          return
+        }
+
+        const audioBlob = new Blob([await musicRes.arrayBuffer()], { type: 'audio/wav' })
+        const audioUrl = URL.createObjectURL(audioBlob)
+        objectUrlsRef.current.add(audioUrl)
+        const next: Msg[] = [
+          ...nextAfterUser,
+          {
+            id: uid(),
+            role: 'assistant' as const,
+            content: 'تم توليد المقطع الموسيقي بنجاح.',
+            imageUrl: audioUrl,
+            provider: 'Music API',
+            model: 'Kaggle/Ngrok',
+            cost: meta.cost,
+          },
+        ]
+        setMessages(next)
+        void persistMessages(next)
+        return
+      }
 
       const res = await fetch('/api/generate', {
         method: 'POST',
@@ -648,7 +694,7 @@ export default function ServiceWorkspace({ service }: { service: string }) {
                     type="button"
                     className="text-[11px] px-2.5 py-1 rounded-lg border border-slate-700 text-slate-300 hover:border-emerald-600 hover:text-emerald-400"
                     onClick={() => {
-                      if (m.imageUrl) downloadUrl(m.imageUrl, 'result-image')
+                      if (m.imageUrl) downloadUrl(m.imageUrl, meta.type === 'music' ? 'generated-music.wav' : meta.type === 'video' ? 'generated-video' : 'result-image')
                       else downloadText(m.content, 'result.txt')
                     }}
                   >
@@ -713,7 +759,7 @@ export default function ServiceWorkspace({ service }: { service: string }) {
                   onClick={() => {
                     const last = [...messages].reverse().find((m) => m.role === 'assistant')
                     if (!last) return
-                    if (last.imageUrl) downloadUrl(last.imageUrl, 'result-image')
+                    if (last.imageUrl) downloadUrl(last.imageUrl, meta.type === 'music' ? 'generated-music.wav' : meta.type === 'video' ? 'generated-video' : 'result-image')
                     else if (last.content) downloadText(last.content, 'result.txt')
                   }}
                   className="text-[11px] px-2.5 py-1.5 rounded-xl border border-slate-700 text-slate-300 hover:border-emerald-600"
