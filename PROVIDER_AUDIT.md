@@ -20,3 +20,15 @@
 - Video: Manus first; Replicate only as a fallback when configured.
 - Audio/music: Manus first; other providers are only fallback paths.
 - Text/code: configured OpenAI/Gemini/Hugging Face/Replicate paths, with local Renas knowledge available separately.
+
+## Manus media result handling
+
+The Manus v2 documentation states that `task.create` is asynchronous and returns `task_id` and `task_url`. The documented polling endpoint is `GET https://api.manus.ai/v2/task.listMessages?task_id=...`; completed `assistant_message.attachments` contain downloadable artifact URLs. The lifecycle documentation identifies `running`, `stopped`, `waiting`, and `error` states. Webhook `task_stopped` payloads may contain `task_detail.attachments` with final file URLs.
+
+References:
+
+- https://open.manus.ai/docs/v2/task.create
+- https://open.manus.ai/docs/v2/task.listMessages
+- https://open.manus.ai/docs/v2/task-lifecycle
+- https://open.manus.ai/docs/v2/webhooks-overview
+- https://open.manus.ai/docs/v2/artifacts
