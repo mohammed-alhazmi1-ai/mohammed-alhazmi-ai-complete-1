@@ -223,9 +223,9 @@ export default function DashboardPage() {
         p.nameAr === currentPlan
     )?.nameAr || currentPlan;
 
-  return (<div data-user-home className="new-year-shell space-y-8" dir="rtl">
+  return (<div data-user-home className="new-year-shell dashboard-premium space-y-8" dir="rtl">
       {/* ===== الشريط العلوي: اسم المستخدم + الخطة + الرصيد ===== */}
-      <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
+      <header className="dashboard-topbar sticky top-0 z-50 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
 
       {/* شريط تنقل أفقي */}
       <div data-nav="main" className="max-w-7xl mx-auto px-2 sm:px-4 py-2 overflow-x-auto">
@@ -273,7 +273,7 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
-        <section className="new-year-glow relative overflow-hidden rounded-3xl border border-amber-400/20 bg-gradient-to-l from-amber-400/10 via-slate-900/90 to-teal-400/10 p-5 md:p-6">
+        <section className="dashboard-welcome new-year-glow relative overflow-hidden rounded-3xl border border-amber-400/20 bg-gradient-to-l from-amber-400/10 via-slate-900/90 to-teal-400/10 p-5 md:p-6">
           <div className="absolute -left-10 -top-16 h-40 w-40 rounded-full bg-amber-400/10 blur-3xl" />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>

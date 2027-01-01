@@ -218,7 +218,7 @@ export default function HomePage() {
 
   return (
     <div
-      className="new-year-shell min-h-screen bg-slate-950 text-slate-100 font-sans"
+      className="new-year-shell home-premium min-h-screen bg-slate-950 text-slate-100 font-sans"
       dir="rtl"
     >
       {/* خلفية */}
@@ -303,7 +303,7 @@ export default function HomePage() {
       </aside>
 
       {/* شريط علوي */}
-      <nav className="fixed top-0 inset-x-0 z-50 border-b border-slate-800/70 bg-slate-950/80 backdrop-blur-xl">
+      <nav className="home-nav fixed top-0 inset-x-0 z-50 border-b border-slate-800/70 bg-slate-950/80 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -343,7 +343,7 @@ export default function HomePage() {
 
       <main className="pt-28 pb-20 px-4 sm:px-6">
         {/* ===== Hero ===== */}
-        <section className="max-w-3xl mx-auto text-center space-y-5">
+        <section className="home-hero max-w-3xl mx-auto text-center space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/60 px-3 py-1 text-[11px] text-slate-400">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
             {L('badgeText', 'منصة عربية للذكاء الاصطناعي')}
@@ -438,7 +438,7 @@ export default function HomePage() {
           {FEATURES.map((f) => (
             <div
               key={f.title}
-              className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5 text-center sm:text-right hover:border-slate-600 transition"
+              className="home-feature-card rounded-2xl border border-slate-800 bg-slate-900/50 p-5 text-center sm:text-right hover:border-slate-600 transition"
             >
               <div className="text-2xl mb-2">{f.icon}</div>
               <h3 className="font-bold text-slate-100 text-sm">{f.title}</h3>
@@ -460,7 +460,7 @@ export default function HomePage() {
               <Link
                 key={s.href}
                 href={s.href}
-                className="group relative rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900/95 to-slate-950 p-5 hover:border-blue-500/70 hover:shadow-xl hover:shadow-blue-950/30 transition text-right overflow-hidden"
+                className="home-service-card group relative rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900/95 to-slate-950 p-5 hover:border-blue-500/70 hover:shadow-xl hover:shadow-blue-950/30 transition text-right overflow-hidden"
               >
                 <div className="absolute top-0 left-0 w-20 h-20 bg-blue-600/5 rounded-full blur-2xl group-hover:bg-blue-500/10 transition" />
                 <div className="relative flex items-start gap-3">
