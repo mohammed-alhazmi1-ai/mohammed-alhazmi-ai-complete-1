@@ -184,7 +184,10 @@ async function geminiImages(prompt: string): Promise<GenResult> {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:predict`
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': key,
+      },
       body: JSON.stringify({
         instances: [{ prompt }],
         parameters: { sampleCount: 1 },

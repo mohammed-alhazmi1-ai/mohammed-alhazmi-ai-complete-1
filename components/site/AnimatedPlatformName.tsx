@@ -12,6 +12,8 @@ export default function AnimatedPlatformName({
   size?: 'sm' | 'md' | 'lg' | 'xl'
 }) {
   const [name, setName] = useState(nameProp || 'منصة محمد الحزمي للذكاء الاصطناعي')
+  const subtitle = 'استوديو عربي لصناعة الأفكار بالذكاء الاصطناعي'
+  const [typedSubtitle, setTypedSubtitle] = useState('')
 
   useEffect(() => {
     if (nameProp) {
@@ -29,6 +31,39 @@ export default function AnimatedPlatformName({
     })()
   }, [nameProp])
 
+  useEffect(() => {
+    let cancelled = false
+    let index = 0
+    let deleting = false
+    let timer: number | undefined
+
+    const tick = () => {
+      if (cancelled) return
+      const next = deleting
+        ? subtitle.slice(0, Math.max(0, index - 1))
+        : subtitle.slice(0, index + 1)
+      setTypedSubtitle(next)
+      index = deleting ? index - 1 : index + 1
+      if (index >= subtitle.length + 1) {
+        deleting = true
+        timer = window.setTimeout(tick, 1500)
+        return
+      }
+      if (index <= 0 && deleting) {
+        deleting = false
+        timer = window.setTimeout(tick, 450)
+        return
+      }
+      timer = window.setTimeout(tick, deleting ? 42 : 72)
+    }
+
+    timer = window.setTimeout(tick, 450)
+    return () => {
+      cancelled = true
+      if (timer) window.clearTimeout(timer)
+    }
+  }, [])
+
   const sizeCls =
     size === 'xl'
       ? 'text-3xl sm:text-4xl md:text-5xl'
@@ -45,7 +80,10 @@ export default function AnimatedPlatformName({
       <h1 className={`premium-brand-name font-black leading-tight ${sizeCls}`}>
         {name}
       </h1>
-      <p className="premium-brand-subtitle">استوديو عربي لصناعة الأفكار بالذكاء الاصطناعي</p>
+      <p className="premium-brand-subtitle" aria-live="polite">
+        <span className="premium-brand-typewriter">{typedSubtitle}</span>
+        <span className="premium-brand-caret" aria-hidden="true" />
+      </p>
     </div>
   )
 }

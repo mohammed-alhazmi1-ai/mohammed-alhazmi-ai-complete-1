@@ -188,6 +188,25 @@ export default function ServiceWorkspace({ service }: { service: string }) {
     return () => { cancelled = true }
   }, [service, userEmail])
 
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch(`/api/jobs?type=${encodeURIComponent(meta.type)}`, {
+          credentials: 'include',
+          cache: 'no-store',
+        })
+        if (!res.ok) return
+        const data = await res.json().catch(() => ({}))
+        const jobs = Array.isArray(data.jobs) ? data.jobs : []
+        if (!cancelled) setServerJobs(jobs)
+      } catch {
+        if (!cancelled) setServerJobs([])
+      }
+    })()
+    return () => { cancelled = true }
+  }, [meta.type, userEmail])
+
   const costLabel = useMemo(() => meta.cost, [meta.cost])
 
   

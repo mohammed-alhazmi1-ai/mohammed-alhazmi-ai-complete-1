@@ -218,14 +218,14 @@ export default function HomePage() {
 
   return (
     <div
-      className="new-year-shell home-premium min-h-screen bg-slate-950 text-slate-100 font-sans"
+      className="new-year-shell home-premium min-h-screen bg-[#f7fbff] text-slate-900 font-sans"
       dir="rtl"
     >
       {/* خلفية */}
       <div className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(37,99,235,0.22),transparent)]" />
-        <div className="absolute bottom-0 inset-x-0 h-1/3 bg-[radial-gradient(ellipse_at_bottom,rgba(245,158,11,0.07),transparent)]" />
-        <div className="new-year-grid absolute inset-0 opacity-70" />
+        <div className="home-light-orb home-light-orb-one absolute inset-0" />
+        <div className="home-light-orb home-light-orb-two absolute inset-0" />
+        <div className="new-year-grid absolute inset-0 opacity-40" />
       </div>
 
       {/* شريط علوي */}
