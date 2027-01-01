@@ -32,12 +32,12 @@ export default function SiteLogo({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logo} alt={name} className={className} />
       ) : (
-        <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-blue-600 to-emerald-500 flex items-center justify-center text-lg shrink-0">
-          🚀
+        <div className="brand-mark shrink-0" aria-hidden>
+          م
         </div>
       )}
       {showName && (
-        <span className="font-bold text-white text-sm truncate hidden sm:inline">{name}</span>
+        <span className="font-bold text-slate-100 text-sm truncate hidden sm:inline tracking-tight">{name}</span>
       )}
     </Link>
   )

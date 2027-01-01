@@ -27,6 +27,14 @@ const GEMINI_MODELS = [
 
 const OPENAI_MODELS = ['gpt-4o-mini', 'gpt-4o', 'gpt-3.5-turbo'];
 
+function categoryMatches(value: string | null | undefined, category: string) {
+  return String(value || '')
+    .split(/[\s,|/]+/)
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean)
+    .some((part) => part === category.toLowerCase() || part === 'multimodal' || part === 'all');
+}
+
 export async function listAvailableProviders(category = 'text') {
   const list: {
     slug: string;
@@ -39,14 +47,11 @@ export async function listAvailableProviders(category = 'text') {
 
   try {
     const rows = await prisma.aiProvider.findMany({
-      where: {
-        isEnabled: true,
-        OR: [{ category }, { category: 'text' }],
-      },
+      where: { isEnabled: true },
       orderBy: { priority: 'asc' },
       include: { models: { where: { isEnabled: true } } },
     });
-    for (const r of rows) {
+    for (const r of rows.filter((row) => categoryMatches(row.category, category) || category === 'text' && categoryMatches(row.category, 'text'))) {
       list.push({
         slug: r.slug,
         name: r.name,
@@ -172,13 +177,14 @@ export async function generateWithFallback(input: GenerateInput): Promise<Genera
   const started = Date.now();
   const fullPrompt = input.systemPrompt || input.prompt;
 
-  let providers: { id: string; slug: string; defaultModel: string | null }[] = [];
+  let providers: { id: string; slug: string; defaultModel: string | null; category?: string | null }[] = [];
   try {
     providers = await prisma.aiProvider.findMany({
-      where: { isEnabled: true, OR: [{ category }, { category: 'text' }] },
+      where: { isEnabled: true },
       orderBy: { priority: 'asc' },
-      select: { id: true, slug: true, defaultModel: true },
+      select: { id: true, slug: true, defaultModel: true, category: true },
     });
+    providers = providers.filter((provider: any) => categoryMatches(provider.category, category) || category === 'text');
   } catch {
     providers = [];
   }

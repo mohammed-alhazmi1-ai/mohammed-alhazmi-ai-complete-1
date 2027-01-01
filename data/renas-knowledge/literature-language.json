@@ -1,0 +1,32 @@
+{
+  "id": "literature-language",
+  "title": "الأدب واللغة والكتابة",
+  "keywords": [
+    "أدب",
+    "شعر",
+    "رواية",
+    "لغة",
+    "نحو",
+    "كتابة",
+    "مقال",
+    "تحرير",
+    "ترجمة",
+    "حقوق مؤلف"
+  ],
+  "answer": "حدد الغرض والجمهور والفكرة قبل الكتابة، ثم راجع البنية والحجة وترابط الفقرات قبل اللغة والتدقيق النهائي. في تحليل النص افصل بين التلخيص والوصف والشرح والتقييم، واسند الحكم إلى شاهد أو سمة أسلوبية. في إعادة الصياغة احفظ المعنى وانسب الأفكار لمصدرها، وضع النص المنقول في اقتباس واضح. احترم حقوق المؤلف في النسخ والترجمة والتحوير والنشر، فالتفاصيل القانونية تختلف حسب البلد والاستخدام ولا تقدم حكماً قانونياً نهائياً دون مختص.",
+  "links": [
+    {
+      "label": "WIPO Copyright Arabic",
+      "href": "https://www.wipo.int/copyright/ar/"
+    },
+    {
+      "label": "Purdue OWL Editing",
+      "href": "https://owl.purdue.edu/owl/graduate_writing/graduate_writing_topics/graduate_writing_topics_editing_proofreading_new.html"
+    },
+    {
+      "label": "Steps for Revising",
+      "href": "https://owl.purdue.edu/owl/general_writing/the_writing_process/proofreading/steps_for_revising.html"
+    }
+  ],
+  "priority": 6
+}

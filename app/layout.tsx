@@ -4,8 +4,8 @@ import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import SplashScreen from '@/components/site/SplashScreen'
 
 export const metadata = {
-  title: 'منصة محمد الحزمي للذكاء الاصطناعي | Mohammed Alhazmi AI',
-  description: 'منصة عربية متكاملة للذكاء الاصطناعي — صور، فيديو، موسيقى، برمجة، دردشة',
+  title: 'منصة محمد الحزمي للذكاء الاصطناعي | 2027',
+  description: 'منصة عربية متكاملة لصناعة الصور والفيديو والموسيقى والبرمجة والدردشة الذكية في 2027',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

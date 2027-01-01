@@ -1,7 +1,5 @@
 'use client'
 
-import { getSupabase } from '@/lib/supabase'
-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 
@@ -26,7 +24,7 @@ type Thread = {
 }
 
 function storageKey(service: string, email?: string) {
-  return `remo_threads_\( {service}_ \){(email || 'guest').toLowerCase()}`
+  return `remo_threads_${service}_${(email || 'guest').toLowerCase()}`
 }
 
 function loadLocalThreads(service: string, email?: string): Thread[] {
@@ -91,7 +89,10 @@ const TEMPLATES: Record<string, { id: string; title: string; prompt: string; ico
 }
 
 function uid() {
-  return Math.random().toString(36).slice(2, 10)
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
 export default function ServiceWorkspace({ service }: { service: string }) {
@@ -114,6 +115,15 @@ export default function ServiceWorkspace({ service }: { service: string }) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const pendingJobsRef = useRef(new Set<string>())
+  const objectUrlsRef = useRef(new Set<string>())
+
+  useEffect(() => {
+    return () => {
+      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url))
+      objectUrlsRef.current.clear()
+    }
+  }, [])
 
   useEffect(() => {
     ;(async () => {
@@ -153,6 +163,31 @@ export default function ServiceWorkspace({ service }: { service: string }) {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading])
 
+  useEffect(() => {
+    let cancelled = false
+    const local = loadLocalThreads(service, userEmail)
+    if (local.length) setThreads(local)
+    ;(async () => {
+      try {
+        const res = await fetch(`/api/conversations?service=${encodeURIComponent(service)}`, { credentials: 'include', cache: 'no-store' })
+        if (!res.ok) return
+        const data = await res.json().catch(() => ({}))
+        const remote: Thread[] = (data.conversations || []).map((row: any) => ({
+          id: row.id,
+          title: row.title || 'محادثة جديدة',
+          service: row.service || service,
+          messages: (row.messages || []).map((m: any) => ({ id: m.id, role: m.role, content: m.content, imageUrl: m.imageUrl || undefined, provider: m.provider || undefined, model: m.model || undefined, cost: m.cost ?? undefined })),
+          updatedAt: new Date(row.updatedAt || Date.now()).getTime(),
+        }))
+        if (!cancelled && remote.length) {
+          setThreads(remote)
+          saveLocalThreads(service, userEmail, remote)
+        }
+      } catch { /* local history remains available */ }
+    })()
+    return () => { cancelled = true }
+  }, [service, userEmail])
+
   const costLabel = useMemo(() => meta.cost, [meta.cost])
 
   
@@ -177,6 +212,41 @@ export default function ServiceWorkspace({ service }: { service: string }) {
       a.rel = 'noopener'
       a.click()
     } catch { /* */ }
+  }
+
+  async function watchPendingJob(jobId: string) {
+    if (!jobId || pendingJobsRef.current.has(jobId)) return
+    pendingJobsRef.current.add(jobId)
+    try {
+      for (let attempt = 0; attempt < 36; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 5000))
+        const res = await fetch('/api/jobs', { credentials: 'include', cache: 'no-store' })
+        if (!res.ok) continue
+        const data = await res.json().catch(() => ({}))
+        const job = (data.jobs || []).find((item: any) => item.id === jobId)
+        if (!job || ['pending', 'processing'].includes(String(job.status).toLowerCase())) continue
+        const failed = String(job.status).toLowerCase() === 'failed'
+        const resultMessage: Msg = {
+          id: `job-result-${jobId}`,
+          role: 'assistant',
+          content: failed ? (job.errorMsg || 'فشلت مهمة إنتاج الوسائط. تحقق من إعدادات Manus ثم أعد المحاولة.') : (job.result || 'اكتملت المهمة بنجاح.'),
+          imageUrl: failed ? undefined : (job.resultUrl || undefined),
+          provider: job.provider,
+          model: job.model,
+          cost: job.creditsUsed,
+        }
+        setMessages((current) => {
+          if (current.some((m) => m.id === `job-result-${jobId}`)) return current
+          const next = [...current, resultMessage]
+          void persistMessages(next)
+          return next
+        })
+        return
+      }
+      setError('لم تصل نتيجة Manus خلال 3 دقائق. يمكنك متابعة الحالة من سجل الطلبات.')
+    } finally {
+      pendingJobsRef.current.delete(jobId)
+    }
   }
 
   async function onPickFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -230,25 +300,45 @@ export default function ServiceWorkspace({ service }: { service: string }) {
 
 
   
-  function persistMessages(next: Msg[], tid?: string | null) {
+  async function persistMessages(next: Msg[], tid?: string | null) {
     const id = tid || threadId || uid()
-    const title =
-      next.find((m) => m.role === 'user')?.content?.slice(0, 48) ||
-      'محادثة جديدة'
+    const title = next.find((m) => m.role === 'user')?.content?.slice(0, 48) || 'محادثة جديدة'
     setThreadId(id)
-    setThreads((prev) => {
+    const updateLocal = (prev: Thread[]) => {
       const others = prev.filter((x) => x.id !== id)
-      const row: Thread = {
-        id,
-        title,
-        service,
-        messages: next,
-        updatedAt: Date.now(),
-      }
+      const row: Thread = { id, title, service, messages: next, updatedAt: Date.now() }
       const list = [row, ...others].slice(0, 40)
       saveLocalThreads(service, userEmail, list)
       return list
-    })
+    }
+    setThreads(updateLocal)
+    let lastError: any
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const res = await fetch('/api/conversations', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversationId: id, service, title, messages: next }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data.ok || !data.conversationId) throw new Error(data.error || 'تعذر أرشفة المحادثة على الخادم')
+        const serverId = String(data.conversationId)
+        if (serverId !== id) {
+          setThreadId(serverId)
+          setThreads((current) => {
+            const migrated = current.map((item) => item.id === id ? { ...item, id: serverId } : item)
+            saveLocalThreads(service, userEmail, migrated)
+            return migrated
+          })
+        }
+        return
+      } catch (e: any) {
+        lastError = e
+        if (attempt === 0) await new Promise((resolve) => window.setTimeout(resolve, 500))
+      }
+    }
+    setError(lastError?.message || 'تعذر أرشفة المحادثة')
   }
 
   async function send(text?: string) {
@@ -257,11 +347,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
     setError('')
     setInput('')
     const userMsg: Msg = { id: uid(), role: 'user', content: prompt }
-    setMessages((m) => {
-          const next: Msg[] = [...m, userMsg]
-      persistMessages(next)
-      return next
-    })
+    const nextAfterUser = [...messages, userMsg]
+    setMessages(nextAfterUser)
     setLoading(true)
     try {
       // سياق المحادثة السابق (آخر ردود) لتحسين الاستمرار
@@ -270,24 +357,60 @@ export default function ServiceWorkspace({ service }: { service: string }) {
         .map((m) => (m.role === 'user' ? 'المستخدم: ' : 'المساعد: ') + m.content)
         .join('\n')
       const fullPrompt =
-        history.length > prompt.length + 10
+        meta.type === 'chat' && history.length > prompt.length + 10
           ? `المحادثة السابقة:\n${history}\n\nالرد على آخر رسالة للمستخدم فقط بشكل مفيد.`
           : prompt
 
-      let accessToken = ''
-      let userEmail = ''
+      let requestEmail = userEmail
       try {
-        const sb = getSupabase()
-        const { data: { session } } = await sb.auth.getSession()
-        accessToken = session?.access_token || ''
-        userEmail = session?.user?.email || ''
+        const sessionRes = await fetch('/api/auth/session', { credentials: 'include', cache: 'no-store' })
+        const sessionData = await sessionRes.json().catch(() => ({}))
+        requestEmail = sessionData.user?.email || requestEmail
+        if (requestEmail) setUserEmail(requestEmail)
       } catch { /* */ }
+
+      if (service === 'music') {
+        const musicRes = await fetch('/api/music/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ prompt: fullPrompt }),
+        })
+
+        if (!musicRes.ok) {
+          const musicError = await musicRes.json().catch(() => ({}))
+          const err = String(musicError.error || musicError.message || 'فشل توليد الموسيقى')
+          setError(err)
+          const next: Msg[] = [...nextAfterUser, { id: uid(), role: 'assistant', content: err }]
+          setMessages(next)
+          void persistMessages(next)
+          return
+        }
+
+        const audioBlob = new Blob([await musicRes.arrayBuffer()], { type: 'audio/wav' })
+        const audioUrl = URL.createObjectURL(audioBlob)
+        objectUrlsRef.current.add(audioUrl)
+        const next: Msg[] = [
+          ...nextAfterUser,
+          {
+            id: uid(),
+            role: 'assistant' as const,
+            content: 'تم توليد المقطع الموسيقي بنجاح.',
+            imageUrl: audioUrl,
+            provider: 'Music API',
+            model: 'Kaggle/Ngrok',
+            cost: meta.cost,
+          },
+        ]
+        setMessages(next)
+        void persistMessages(next)
+        return
+      }
 
       const res = await fetch('/api/generate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
         credentials: 'include',
         body: JSON.stringify({
@@ -295,7 +418,7 @@ export default function ServiceWorkspace({ service }: { service: string }) {
           type: meta.type,
           provider: provider === 'auto' ? undefined : provider,
           service,
-          email: userEmail || undefined,
+          email: requestEmail || undefined,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -306,9 +429,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
           (typeof data.text === 'string' && data.text) ||
           'فشل التوليد'
         setError(String(err))
-        setMessages((m) => {
-          const next: Msg[] = [
-            ...m,
+        const next: Msg[] = [
+            ...nextAfterUser,
             {
               id: uid(),
               role: 'assistant' as const,
@@ -317,9 +439,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
               model: data.model,
             },
           ]
-          persistMessages(next)
-          return next
-        })
+        setMessages(next)
+        void persistMessages(next)
         return
       }
       const out =
@@ -327,9 +448,8 @@ export default function ServiceWorkspace({ service }: { service: string }) {
         data.result ||
         (data.imageUrl ? 'تم توليد صورة.' : '') ||
         'تم'
-      setMessages((m) => {
-          const next: Msg[] = [
-          ...m,
+      const next: Msg[] = [
+          ...nextAfterUser,
           {
             id: uid(),
             role: 'assistant' as const,
@@ -340,11 +460,15 @@ export default function ServiceWorkspace({ service }: { service: string }) {
             cost: data.cost ?? meta.cost,
           },
         ]
-        persistMessages(next)
-        return next
-      })
+      setMessages(next)
+      void persistMessages(next)
+      if (data.pending && data.jobId) void watchPendingJob(String(data.jobId))
     } catch (e: any) {
-      setError(e?.message || 'خطأ شبكة')
+      const err = e?.message || 'خطأ شبكة'
+      setError(err)
+      const next: Msg[] = [...nextAfterUser, { id: uid(), role: 'assistant', content: err }]
+      setMessages(next)
+      void persistMessages(next)
     } finally {
       setLoading(false)
     }
@@ -544,7 +668,18 @@ export default function ServiceWorkspace({ service }: { service: string }) {
                   {m.cost != null ? ` · ${m.cost} REMO` : ''}
                 </p>
               )}
-              {m.imageUrl && (
+              {m.imageUrl && meta.type === 'video' && (
+                <video
+                  src={m.imageUrl}
+                  controls
+                  playsInline
+                  className="rounded-xl max-w-full mb-2 border border-slate-700"
+                />
+              )}
+              {m.imageUrl && meta.type === 'music' && (
+                <audio src={m.imageUrl} controls className="w-full min-w-[240px] mb-2" />
+              )}
+              {m.imageUrl && meta.type !== 'video' && meta.type !== 'music' && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={m.imageUrl}
@@ -559,7 +694,7 @@ export default function ServiceWorkspace({ service }: { service: string }) {
                     type="button"
                     className="text-[11px] px-2.5 py-1 rounded-lg border border-slate-700 text-slate-300 hover:border-emerald-600 hover:text-emerald-400"
                     onClick={() => {
-                      if (m.imageUrl) downloadUrl(m.imageUrl, 'result-image')
+                      if (m.imageUrl) downloadUrl(m.imageUrl, meta.type === 'music' ? 'generated-music.wav' : meta.type === 'video' ? 'generated-video' : 'result-image')
                       else downloadText(m.content, 'result.txt')
                     }}
                   >
@@ -624,7 +759,7 @@ export default function ServiceWorkspace({ service }: { service: string }) {
                   onClick={() => {
                     const last = [...messages].reverse().find((m) => m.role === 'assistant')
                     if (!last) return
-                    if (last.imageUrl) downloadUrl(last.imageUrl, 'result-image')
+                    if (last.imageUrl) downloadUrl(last.imageUrl, meta.type === 'music' ? 'generated-music.wav' : meta.type === 'video' ? 'generated-video' : 'result-image')
                     else if (last.content) downloadText(last.content, 'result.txt')
                   }}
                   className="text-[11px] px-2.5 py-1.5 rounded-xl border border-slate-700 text-slate-300 hover:border-emerald-600"

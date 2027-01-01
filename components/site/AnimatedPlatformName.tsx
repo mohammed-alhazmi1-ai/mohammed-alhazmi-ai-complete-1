@@ -39,25 +39,13 @@ export default function AnimatedPlatformName({
           : 'text-base'
 
   return (
-    <div className={`relative w-full max-w-3xl mx-auto text-center ${className}`} dir="rtl">
-      <div className="yemen-flag-bar mb-3" aria-hidden>
-        <div className="yemen-flag-track">
-          <div className="flex h-full w-1/2">
-            <div className="yf-red h-full" />
-            <div className="yf-white h-full" />
-            <div className="yf-black h-full" />
-          </div>
-          <div className="flex h-full w-1/2">
-            <div className="yf-red h-full" />
-            <div className="yf-white h-full" />
-            <div className="yf-black h-full" />
-          </div>
-        </div>
-      </div>
-      <h1 className={`font-black leading-tight ${sizeCls}`}>
-        <span className="yemen-title-gradient">{name}</span>
+    <div className={`premium-brand-lockup relative w-full max-w-3xl mx-auto text-center ${className}`} dir="rtl">
+      <div className="brand-mark" aria-hidden>م</div>
+      <p className="premium-brand-kicker">MOHAMMED ALHAZMI · AI STUDIO · 2027</p>
+      <h1 className={`premium-brand-name font-black leading-tight ${sizeCls}`}>
+        {name}
       </h1>
-      <p className="mt-2 text-[11px] text-slate-400">🇾🇪 اليمن · ذكاء اصطناعي عربي</p>
+      <p className="premium-brand-subtitle">استوديو عربي لصناعة الأفكار بالذكاء الاصطناعي</p>
     </div>
   )
 }
