@@ -76,10 +76,22 @@ export default function AnimatedPlatformName({
   return (
     <div className={`premium-brand-lockup relative w-full max-w-3xl mx-auto text-center ${className}`} dir="rtl">
       <div className="brand-mark" aria-hidden>م</div>
-      <p className="premium-brand-kicker">MOHAMMED ALHAZMI · AI STUDIO · 2027</p>
-      <h1 className={`premium-brand-name font-black leading-tight ${sizeCls}`}>
-        {name}
+      <div className="yemen-flag-waving" role="img" aria-label="علم اليمن">
+        <span className="yemen-flag-cloth" aria-hidden="true">
+          <i className="yemen-flag-red" />
+          <i className="yemen-flag-white" />
+          <i className="yemen-flag-black" />
+        </span>
+        <span className="yemen-flag-pole" aria-hidden="true" />
+      </div>
+      <p className="premium-brand-platform">منصة</p>
+      <h1
+        aria-label={name}
+        className={`premium-brand-name premium-brand-main font-black leading-tight ${sizeCls}`}
+      >
+        محمد الحزمي
       </h1>
+      <p className="premium-brand-ai-title">للذكاء الاصطناعي</p>
       <p className="premium-brand-subtitle" aria-live="polite">
         <span className="premium-brand-typewriter">{typedSubtitle}</span>
         <span className="premium-brand-caret" aria-hidden="true" />
