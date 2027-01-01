@@ -194,21 +194,25 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  width: 7.5rem;
-  height: 3.25rem;
-  margin: 0.1rem auto;
+  position: absolute;
+  right: 50%;
+  bottom: calc(100% - 0.2rem);
+  width: 3rem;
+  height: 1.8rem;
+  margin: 0;
+  transform: translateX(50%);
   perspective: 500px;
 }
 
 .yemen-flag-cloth {
   display: flex;
   flex-direction: column;
-  width: 5.9rem;
-  height: 2.65rem;
+  width: 2.55rem;
+  height: 1.18rem;
   overflow: hidden;
   border-radius: 0.12rem 0.35rem 0.25rem 0.12rem;
   transform-origin: left center;
-  box-shadow: 0 7px 15px rgba(15, 23, 42, 0.2), 0 0 18px rgba(245, 158, 11, 0.18);
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.2);
   animation: yemen-flag-wave 2.8s ease-in-out infinite;
 }
 
@@ -219,22 +223,22 @@ body {
 
 .yemen-flag-pole {
   position: absolute;
-  right: calc(50% + 2.95rem);
-  top: 0.05rem;
-  width: 0.16rem;
-  height: 3.1rem;
+  right: 0.12rem;
+  bottom: 0;
+  width: 0.08rem;
+  height: 1.75rem;
   border-radius: 999px;
   background: linear-gradient(90deg, #94a3b8, #fff 45%, #64748b);
-  box-shadow: 1px 2px 4px rgba(15, 23, 42, 0.24);
+  box-shadow: 1px 1px 3px rgba(15, 23, 42, 0.24);
 }
 
 .yemen-flag-pole::before {
   content: '';
   position: absolute;
-  top: -0.18rem;
+  top: -0.12rem;
   left: 50%;
-  width: 0.42rem;
-  height: 0.42rem;
+  width: 0.22rem;
+  height: 0.22rem;
   border-radius: 50%;
   background: #fbbf24;
   transform: translateX(-50%);
@@ -255,6 +259,11 @@ body {
   letter-spacing: 0.18em;
 }
 
+.premium-brand-ya-anchor {
+  position: relative;
+  display: inline-block;
+}
+
 .premium-brand-name {
   background: linear-gradient(110deg, #f8fafc 10%, #67e8f9 45%, #fbbf24 75%, #f8fafc 95%);
   background-size: 220% auto;
@@ -269,14 +278,15 @@ body {
   position: relative;
   display: inline-block;
   margin-top: -0.1rem;
-  background: linear-gradient(110deg, #8a5a00 0%, #f7d774 18%, #fff3ae 34%, #c58a16 52%, #ffe89a 70%, #a56a00 100%);
+  font-size: clamp(3.1rem, 8vw, 5.5rem);
+  background: linear-gradient(110deg, #b8860b 0%, #e7bd55 18%, #ffe7a0 34%, #d6a532 52%, #f5d477 70%, #ad7712 100%);
   background-size: 240% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 0 #8a5a00) drop-shadow(0 5px 0 rgba(126, 78, 0, 0.42)) drop-shadow(0 12px 18px rgba(180, 115, 0, 0.22));
+  filter: drop-shadow(0 2px 0 #9b6d0c) drop-shadow(0 4px 0 rgba(126, 78, 0, 0.26)) drop-shadow(0 8px 12px rgba(180, 115, 0, 0.14));
   animation: premium-gold-flow 5.5s linear infinite;
-  text-shadow: 0 1px 0 #fff1a8, 0 3px 0 rgba(151, 92, 0, 0.45), 0 8px 18px rgba(161, 98, 0, 0.24);
+  text-shadow: 0 1px 0 #fff1b8, 0 2px 0 rgba(151, 92, 0, 0.3), 0 5px 10px rgba(161, 98, 0, 0.15);
 }
 
 .premium-brand-ai-title {
