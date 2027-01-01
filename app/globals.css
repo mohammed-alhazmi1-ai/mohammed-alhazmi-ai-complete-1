@@ -12,6 +12,57 @@ body {
   color: var(--foreground);
 }
 
+/* هوية 2027: توهج هادئ، زجاج ناعم، ولمسات ذهبية بدون التأثير على الوظائف */
+::selection {
+  background: rgba(20, 184, 166, 0.35);
+  color: #fff;
+}
+
+.new-year-shell {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(20, 184, 166, 0.12), transparent 28rem),
+    radial-gradient(circle at 88% 14%, rgba(245, 158, 11, 0.12), transparent 26rem),
+    #020617;
+}
+
+.new-year-grid {
+  background-image: linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+
+.new-year-glow {
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.12), 0 20px 70px rgba(15, 118, 110, 0.16);
+}
+
+.new-year-shimmer {
+  background: linear-gradient(110deg, #fbbf24 20%, #fff7c2 42%, #f59e0b 62%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: new-year-shimmer 5s linear infinite;
+}
+
+@keyframes new-year-shimmer {
+  to { background-position: 220% center; }
+}
+
+.new-year-float {
+  animation: new-year-float 6s ease-in-out infinite;
+}
+
+@keyframes new-year-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-year-shimmer,
+  .new-year-float { animation: none; }
+}
+
 /* ترتيب أقسام صفحة الخدمة: إدخال → نتيجة → قوالب */
 [data-layout="service-stack"] {
   display: flex;

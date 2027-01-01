@@ -218,13 +218,14 @@ export default function HomePage() {
 
   return (
     <div
-      className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-blue-600/40"
+      className="new-year-shell min-h-screen bg-slate-950 text-slate-100 font-sans"
       dir="rtl"
     >
       {/* خلفية */}
       <div className="pointer-events-none fixed inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(37,99,235,0.22),transparent)]" />
         <div className="absolute bottom-0 inset-x-0 h-1/3 bg-[radial-gradient(ellipse_at_bottom,rgba(245,158,11,0.07),transparent)]" />
+        <div className="new-year-grid absolute inset-0 opacity-70" />
       </div>
 
       {/* شريط علوي */}
@@ -361,6 +362,15 @@ export default function HomePage() {
           >
             {tickers[tick % tickers.length]}
           </p>
+
+          <div className="new-year-glow new-year-float mx-auto flex max-w-xl items-center justify-between gap-4 rounded-2xl border border-amber-400/20 bg-slate-900/75 px-4 py-3 text-right backdrop-blur-xl">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-amber-300/80">نسخة جديدة</p>
+              <p className="mt-1 text-sm font-bold text-white">عام 2027 يبدأ من فكرتك</p>
+              <p className="mt-1 text-[11px] text-slate-400">أدوات أذكى، مساحة إبداع أوسع، وتجربة عربية أكثر أناقة.</p>
+            </div>
+            <div className="shrink-0 text-4xl font-black leading-none new-year-shimmer">27</div>
+          </div>
 
           {/* مربع الطلب */}
           <div className="mt-2 rounded-3xl border border-slate-700/80 bg-slate-900/70 shadow-2xl shadow-black/40 p-4 sm:p-5 text-right backdrop-blur-sm">
@@ -613,7 +623,7 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="text-center text-[11px] text-slate-600 mt-4">
-            © {new Date().getFullYear()} منصة محمد الحزمي للذكاء الاصطناعي
+            © 2027 منصة محمد الحزمي للذكاء الاصطناعي
           </p>
         </footer>
       </main>

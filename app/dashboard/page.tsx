@@ -223,7 +223,7 @@ export default function DashboardPage() {
         p.nameAr === currentPlan
     )?.nameAr || currentPlan;
 
-  return (<div data-user-home className="space-y-8" dir="rtl">
+  return (<div data-user-home className="new-year-shell space-y-8" dir="rtl">
       {/* ===== الشريط العلوي: اسم المستخدم + الخطة + الرصيد ===== */}
       <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
 
@@ -273,6 +273,19 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+        <section className="new-year-glow relative overflow-hidden rounded-3xl border border-amber-400/20 bg-gradient-to-l from-amber-400/10 via-slate-900/90 to-teal-400/10 p-5 md:p-6">
+          <div className="absolute -left-10 -top-16 h-40 w-40 rounded-full bg-amber-400/10 blur-3xl" />
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-amber-300/80">2027 · مساحة إبداع جديدة</p>
+              <h2 className="mt-2 text-xl font-black text-white md:text-2xl">اجعل هذا العام بداية مشروعك القادم</h2>
+              <p className="mt-1 text-sm leading-6 text-slate-300">كل أدواتك في مكان واحد — اختر خدمة وابدأ بتحويل الفكرة إلى نتيجة.</p>
+            </div>
+            <Link href="#services" className="inline-flex w-fit items-center rounded-2xl border border-amber-300/30 bg-amber-300/10 px-4 py-2.5 text-sm font-bold text-amber-100 transition hover:bg-amber-300/20">
+              استكشف الخدمات ←
+            </Link>
+          </div>
+        </section>
         {/* ===== ترحيب + تعريف المنصة ===== */}
         <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950/40 p-8 md:p-10">
           <div className="absolute top-0 left-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
@@ -544,7 +557,7 @@ export default function DashboardPage() {
               والموسيقى والبرمجة والدردشة الذكية. هدفنا تمكين صناع المحتوى والمطورين بأدوات عالمية
               بواجهة عربية سهلة.
             </p>
-            <p className="text-slate-500 text-xs mt-4">© 2026 جميع الحقوق محفوظة</p>
+            <p className="text-slate-500 text-xs mt-4">© 2027 جميع الحقوق محفوظة</p>
           </div>
 
           {/* نموذج الاتصال */}
